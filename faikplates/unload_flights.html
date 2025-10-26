@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h1>Vuelos Listos para Descarga</h1>
+    
+    {% if flights %}
+    <div class="row">
+        {% for flight in flights %}
+        <div class="col-md-6 mb-4">
+            <div class="card {% if flight.status == 'pending' %}border-warning{% elif flight.status == 'completed' %}border-success{% endif %}">
+                <div class="card-body">
+                    <h5 class="card-title">Vuelo {{ flight.id }} - {{ flight.route }}</h5>
+                    <p class="card-text">
+                        <strong>Hora:</strong> {{ flight.time }}<br>
+                        <strong>Menú:</strong> {{ flight.menu_name }}<br>
+                        <strong>Estado:</strong> 
+                        {% if flight.status == 'pending' %}
+                            <span class="badge bg-warning">Pendiente de Descarga</span>
+                        {% elif flight.status == 'completed' %}
+                            <span class="badge bg-success">Descarga Completada</span>
+                        {% endif %}
+                    </p>
+                    {% if flight.status == 'pending' %}
+                    <a href="{{ url_for('start_unload', flight_id=flight.id) }}" class="btn btn-primary">
+                        Iniciar Descarga
+                    </a>
+                    {% else %}
+                    <button class="btn btn-success" disabled>Descarga Completada</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        No hay vuelos pendientes de descarga en este momento.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

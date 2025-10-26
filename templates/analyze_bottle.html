@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block title %}Analizar Botella - GateInventory{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+
+      <!-- Header -->
+      <div class="text-center mb-5">
+        <i class="bi bi-droplet-fill text-primary" style="font-size: 4rem;"></i>
+        <h1 class="display-4 fw-bold mb-3">Análisis de Nivel de Llenado</h1>
+        <p class="lead text-muted">Captura una imagen para determinar si la botella puede reutilizarse según su nivel de llenado.</p>
+        
+        <!-- Quick Guide -->
+        <div class="alert alert-info mt-4 text-start">
+          <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>Reglas de Evaluación:</h6>
+          <ul class="mb-0 small">
+            <li><strong>≥ 85% llena:</strong> <span class="badge bg-success">✓ Lista para vuelo</span> - Se carga directamente al siguiente vuelo</li>
+            <li><strong>40-84% llena:</strong> <span class="badge bg-warning text-dark">⚠ Requiere emparejamiento</span> - Se combina con otra botella parcial</li>
+            <li><strong>< 40% llena:</strong> <span class="badge bg-danger">✗ Descartar</span> - Nivel insuficiente, se descarta</li>
+          </ul>
+          <hr class="my-2">
+          <p class="mb-0 small"><strong>💡 Tip:</strong> Para mayor precisión, ingresa el peso de la botella. Sin peso, se usará análisis visual por IA.</p>
+        </div>
+      </div>
+
+      {% if error %}
+      <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endif %}
+
+      <div class="card shadow-lg border-0">
+        <div class="card-body p-4">
+
+          <!-- Live Camera Section -->
+          <div class="text-center mb-4">
+            <label class="form-label fw-bold fs-5 mb-3">
+              <i class="bi bi-camera-video-fill text-primary me-2"></i>
+              Cámara en Vivo
+            </label>
+
+            <div class="camera-container border rounded-3 p-3 bg-dark">
+              <video id="cameraPreview" autoplay playsinline style="width: 100%; border-radius: 10px;"></video>
+              <canvas id="snapshotCanvas" style="display: none;"></canvas>
+              <div class="mt-3 d-grid gap-2">
+                <button id="captureBtn" type="button" class="btn btn-outline-light btn-lg">
+                  📸 Capturar Imagen
+                </button>
+              </div>
+            </div>
+
+            <div id="imageCapturedMsg" class="alert alert-success mt-3 d-none">
+              <i class="bi bi-check-circle-fill me-2"></i>
+              Imagen capturada correctamente. Puedes continuar con el análisis.
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Form -->
+          <form method="POST" enctype="multipart/form-data" id="analyzeForm">
+            <input type="hidden" name="image" id="capturedImage">
+
+            <div class="row g-3">
+              <!-- Flight Number (Optional for tracking) -->
+              <div class="col-md-6">
+                <label for="flight_number" class="form-label fw-bold">
+                  <i class="bi bi-airplane-fill text-secondary me-2"></i>
+                  Número de Vuelo (Opcional)
+                </label>
+                <input type="text" 
+                       class="form-control form-control-lg" 
+                       id="flight_number" 
+                       name="flight_number" 
+                       placeholder="SQ430" 
+                       pattern="[A-Z0-9]+"
+                       style="text-transform: uppercase;">
+                <small class="text-muted">Solo para seguimiento - no afecta la decisión</small>
+              </div>
+
+              <!-- Weight (Primary method) -->
+              <div class="col-md-6">
+                <label for="weight" class="form-label fw-bold">
+                  <i class="bi bi-speedometer text-success me-2"></i>
+                  Peso (gramos) <span class="badge bg-success">Recomendado</span>
+                </label>
+                <input type="number" 
+                       class="form-control form-control-lg border-success" 
+                       id="weight" 
+                       name="weight" 
+                       placeholder="900" 
+                       min="0" 
+                       max="5000"
+                       step="1">
+                <small class="text-muted"><strong>Método más preciso</strong> - Sin peso se usa análisis visual</small>
+              </div>
+            </div>
+
+            <!-- Manual Product Selection -->
+            <div class="mt-4">
+              <label for="manual_product" class="form-label fw-bold">
+                <i class="bi bi-tag-fill text-primary me-2"></i>
+                Selección Manual de Producto
+              </label>
+              <select class="form-select form-select-lg" id="manual_product" name="manual_product">
+                <option value="">🤖 Detección Automática con IA</option>
+                <option value="Absolut Vodka 1000ml">🍸 Absolut Vodka 1L</option>
+                <option value="Baileys Irish Cream 1000ml">🥃 Baileys Licor 1L</option>
+                <option value="Johnnie Walker Blue Label 1000ml">🥃 Johnnie Walker Blue 1L</option>
+                <option value="Johnnie Walker Red Label 750ml">🥃 Johnnie Walker Red 750ml</option>
+                <option value="Smirnoff Vodka 750ml">🍸 Smirnoff Vodka 750ml</option>
+                <option value="Tanqueray Gin 750ml">🍸 Tanqueray Gin 750ml</option>
+                <option value="Hennessy Cognac 750ml">🥃 Hennessy Cognac 750ml</option>
+                <option value="Grey Goose Vodka 1000ml">🍸 Grey Goose Vodka 1L</option>
+                <option value="Chivas Regal 12 Year 750ml">🥃 Chivas Regal 750ml</option>
+                <option value="Bacardi Superior Rum 1000ml">🥃 Bacardi Rum 1L</option>
+              </select>
+              <small class="text-muted">Usa esto solo si la IA no detecta correctamente</small>
+            </div>
+
+            <div class="d-grid gap-3 d-md-flex justify-content-md-between mt-5">
+              <a href="/" class="btn btn-lg btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Cancelar
+              </a>
+              <button type="submit" class="btn btn-lg btn-primary px-5" id="submitBtn">
+                <i class="bi bi-droplet-half me-2"></i>Analizar Nivel de Llenado
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Camera Script -->
+<script>
+  const video = document.getElementById('cameraPreview');
+  const canvas = document.getElementById('snapshotCanvas');
+  const captureBtn = document.getElementById('captureBtn');
+  const capturedImage = document.getElementById('capturedImage');
+  const msg = document.getElementById('imageCapturedMsg');
+
+  // Start live camera
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+    .then(stream => { video.srcObject = stream; })
+    .catch(err => {
+      alert('No se pudo acceder a la cámara: ' + err.message);
+    });
+
+  // Capture photo
+  captureBtn.addEventListener('click', () => {
+    const ctx = canvas.getContext('2d');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const dataUrl = canvas.toDataURL('image/jpeg');
+    capturedImage.value = dataUrl;
+
+    msg.classList.remove('d-none');
+  });
+
+  // On form submit
+  document.getElementById('analyzeForm').addEventListener('submit', function(e) {
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analizando nivel de llenado...';
+  });
+
+  // Uppercase flight number
+  document.getElementById('flight_number').addEventListener('input', function(e) {
+    e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  });
+</script>
+{% endblock %}

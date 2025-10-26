@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="margin-top: 100px;">
+
+  <div class="mb-4">
+    <p class="text-center text-secondary mb-1">
+      Ítem {{ item_index + 1 }} de {{ total_items }}
+    </p>
+    {% set progress_percent = ((item_index + 1) / total_items) * 100 %}
+    <div class="progress" role="progressbar" style="height: 10px;">
+      <div class="progress-bar bg-success" style="width: {{ progress_percent }}%"></div>
+    </div>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+
+      <h1 class="display-4">Recoger: {{ item.name | capitalize }}</h1>
+      <h2 class="display-5 text-secondary">Cantidad: {{ item.quantity }}</h2>
+      <h3 class="text-info">Pasillo: {{ item.id }}</h3>
+
+      <div class="my-3">
+        {% if item.img_url %}
+        <img src="{{ item.img_url }}" 
+             alt="{{ item.name }}" 
+             class="img-fluid rounded border border-secondary" 
+             style="max-height: 200px; object-fit: contain;">
+        {% endif %}
+      </div>
+
+      {% if audio_url %}
+        <audio controls autoplay class="mt-3">
+          <source src="{{ audio_url }}" type="audio/mpeg">
+          Tu navegador no soporta el audio.
+        </audio>
+      {% endif %}
+
+      <hr class="my-4">
+
+      {% if message %}
+      <div class="alert alert-warning" role="alert">
+        {{ message }}
+      </div>
+      {% endif %}
+
+      {% if processed_image_url %}
+      <div class="card mt-4 mb-4">
+        <div class="card-header bg-danger text-white">
+          Resultado del Escaneo (No se encontró)
+        </div>
+        <img src="{{ processed_image_url }}" class="card-img-top" alt="Imagen Escaneada" style="max-height: 500px; object-fit: contain;">
+      </div>
+      {% endif %}
+
+      <h4 class="mt-4">Confirmar Recolección</h4>
+      <p class="lead text-secondary">
+        Toma una foto de los items recolectados para continuar.
+      </p>
+      <form method="POST" enctype="multipart/form-data" class="mt-3 p-4 border border-secondary rounded">
+        <div class="mb-3">
+          <label for="imageUpload" class="form-label">Foto de Verificación</label>
+          <input class="form-control form-control-lg" 
+                 type="file" 
+                 id="imageUpload" 
+                 name="image"
+                 accept="image/*" 
+                 capture
+                 required>
+                 <small class="form-text text-muted">Toca para activar la cámara</small>
+        </div>
+        <div class="d-grid gap-2 mt-4">
+          <button type="submit" class="btn btn-outline-light btn-lg">
+            Confirmar y Siguiente Item
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-3">
+        <a href="{{ url_for('pick_item', item_index=item_index + 1) }}" 
+           class="btn btn-sm btn-outline-warning">
+          Omitir este item
+        </a>
+      </div>
+
+    </div> </div> </div> {% endblock %}

@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+{% block title %}Resultado del Análisis - GateInventory{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      
+      <!-- Header with Icon -->
+      <div class="text-center mb-5">
+        {% if not result or not result.success %}
+          <div class="mb-4">
+            <i class="bi bi-exclamation-circle-fill text-danger" style="font-size: 4rem;"></i>
+          </div>
+          <h1 class="display-4 fw-bold mb-3">Error en el Análisis</h1>
+        {% else %}
+          <div class="mb-4">
+            {% if result.decision.action == 'REUSE' %}
+              <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+            {% elif result.decision.action == 'DISCARD' %}
+              <i class="bi bi-trash-fill text-danger" style="font-size: 4rem;"></i>
+            {% elif result.decision.action == 'PAIR_WITH_ANOTHER' %}
+              <i class="bi bi-arrow-left-right text-warning" style="font-size: 4rem;"></i>
+            {% else %}
+              <i class="bi bi-question-circle-fill text-info" style="font-size: 4rem;"></i>
+            {% endif %}
+          </div>
+          <h1 class="display-4 fw-bold mb-3">Resultado del Análisis</h1>
+          <p class="lead text-muted">Decisión basada en nivel de llenado</p>
+        {% endif %}
+      </div>
+
+      {% if not result %}
+        <!-- No Result Card -->
+        <div class="card shadow-lg border-0">
+          <div class="card-body p-4 text-center">
+            <p class="lead mb-0">No se han recibido resultados del análisis.</p>
+          </div>
+        </div>
+      {% elif not result.success %}
+        <!-- Error Card -->
+        <div class="card shadow-lg border-0 border-danger">
+          <div class="card-body p-4">
+            <div class="alert alert-danger mb-0">
+              <h4 class="alert-heading"><i class="bi bi-exclamation-triangle-fill me-2"></i>Error</h4>
+              <p class="mb-0">{{ result.error }}</p>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <!-- Result Card -->
+        <div class="card shadow-lg border-0">
+          <div class="card-body p-4">
+            
+            <!-- Decision Section -->
+            <div class="text-center mb-4">
+              {% if result.decision.action == 'REUSE' %}
+                <div class="alert alert-success border-3" role="alert">
+                  <h3 class="alert-heading mb-3">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    ✓ Listo para Vuelo
+                  </h3>
+                  <p class="fs-5 mb-2">{{ result.decision.reason }}</p>
+                  <hr>
+                  <p class="mb-0"><strong>Acción:</strong> {{ result.decision.next_steps }}</p>
+                </div>
+              {% elif result.decision.action == 'PAIR_WITH_ANOTHER' %}
+                <div class="alert alert-warning border-3" role="alert">
+                  <h3 class="alert-heading mb-3">
+                    <i class="bi bi-arrow-left-right me-2"></i>
+                    ⚠ Requiere Emparejamiento
+                  </h3>
+                  <p class="fs-5 mb-2">{{ result.decision.reason }}</p>
+                  <hr>
+                  <p class="mb-0"><strong>Acción:</strong> {{ result.decision.next_steps }}</p>
+                </div>
+              {% elif result.decision.action == 'DISCARD' %}
+                <div class="alert alert-danger border-3" role="alert">
+                  <h3 class="alert-heading mb-3">
+                    <i class="bi bi-trash-fill me-2"></i>
+                    ✗ Descartar Botella
+                  </h3>
+                  <p class="fs-5 mb-2">{{ result.decision.reason }}</p>
+                  <hr>
+                  <p class="mb-0"><strong>Acción:</strong> {{ result.decision.next_steps }}</p>
+                </div>
+              {% else %}
+                <div class="alert alert-info border-3" role="alert">
+                  <h3 class="alert-heading mb-3">
+                    <i class="bi bi-question-circle-fill me-2"></i>
+                    Revisión Manual Requerida
+                  </h3>
+                  <p class="fs-5 mb-2">{{ result.decision.reason }}</p>
+                  <hr>
+                  <p class="mb-0"><strong>Acción:</strong> {{ result.decision.next_steps }}</p>
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Fill Level Visualization -->
+            {% if result.weight_check %}
+            <div class="card bg-dark mb-4">
+              <div class="card-body">
+                <h5 class="card-title">
+                  <i class="bi bi-droplet-fill text-primary me-2"></i>
+                  Nivel de Llenado
+                </h5>
+                
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="fw-bold">{{ result.weight_check.fill_percentage }}% Lleno</span>
+                    <span class="badge bg-secondary">{{ result.weight_check.source|title }}</span>
+                  </div>
+                  <div class="progress" style="height: 30px;">
+                    {% set fill_pct = result.weight_check.fill_percentage %}
+                    {% if fill_pct >= 85 %}
+                      <div class="progress-bar bg-success" role="progressbar" style="width: {{ fill_pct }}%">
+                        {{ fill_pct }}%
+                      </div>
+                    {% elif fill_pct >= 40 %}
+                      <div class="progress-bar bg-warning" role="progressbar" style="width: {{ fill_pct }}%">
+                        {{ fill_pct }}%
+                      </div>
+                    {% else %}
+                      <div class="progress-bar bg-danger" role="progressbar" style="width: {{ fill_pct }}%">
+                        {{ fill_pct }}%
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <!-- Fill Level Thresholds -->
+                <div class="row g-2 small">
+                  <div class="col-4">
+                    <div class="p-2 rounded bg-success bg-opacity-25 text-center">
+                      <div class="fw-bold">≥ 85%</div>
+                      <div>Reúso directo</div>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="p-2 rounded bg-warning bg-opacity-25 text-center">
+                      <div class="fw-bold">40-84%</div>
+                      <div>Emparejar</div>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="p-2 rounded bg-danger bg-opacity-25 text-center">
+                      <div class="fw-bold">< 40%</div>
+                      <div>Descartar</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="alert alert-info mt-3 mb-0">
+                  <small>
+                    <i class="bi bi-info-circle me-1"></i>
+                    <strong>Método de medición:</strong> 
+                    {% if result.weight_check.source == 'weight' %}
+                      Peso preciso ({{ result.decision.measurement_source }})
+                    {% elif result.weight_check.source == 'visual' %}
+                      Análisis visual por IA (Gemini)
+                    {% else %}
+                      Estimación por defecto - verificación manual recomendada
+                    {% endif %}
+                  </small>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+
+            <!-- Product Info -->
+            <div class="row g-4">
+              <div class="col-md-6">
+                <div class="card bg-dark h-100">
+                  <div class="card-body">
+                    <h5 class="card-title">
+                      <i class="bi bi-bottle-fill text-primary me-2"></i>
+                      Producto Detectado
+                    </h5>
+                    <p class="mb-2"><strong>Nombre:</strong> {{ result.product_name }}</p>
+                    <p class="mb-2"><strong>Tamaño:</strong> {{ result.bottle_size }}</p>
+                    {% if result.yolo_confidence %}
+                    <p class="mb-0">
+                      <strong>Confianza de detección:</strong> 
+                      <span class="badge bg-{{ 'success' if result.yolo_confidence > 0.7 else 'warning' }}">
+                        {{ (result.yolo_confidence * 100)|round(1) }}%
+                      </span>
+                    </p>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Visual Analysis -->
+              <div class="col-md-6">
+                <div class="card bg-dark h-100">
+                  <div class="card-body">
+                    <h5 class="card-title">
+                      <i class="bi bi-eye-fill text-primary me-2"></i>
+                      Análisis Visual (Referencia)
+                    </h5>
+                    {% if result.bottle_condition %}
+                    <p class="mb-2">
+                      <strong>Sello:</strong> 
+                      <span class="badge bg-{{ 'success' if result.bottle_condition.Seal_Status == 'Sealed' else 'secondary' }}">
+                        {{ result.bottle_condition.Seal_Status }}
+                      </span>
+                    </p>
+                    <p class="mb-2">
+                      <strong>Limpieza:</strong> 
+                      <span class="badge bg-{{ 'success' if result.bottle_condition.Cleanliness_Score in ['Excellent', 'Good'] else 'warning' }}">
+                        {{ result.bottle_condition.Cleanliness_Score }}
+                      </span>
+                    </p>
+                    <p class="mb-2">
+                      <strong>Etiqueta:</strong> 
+                      <span class="badge bg-{{ 'success' if result.bottle_condition.Label_Status == 'Intact' else 'secondary' }}">
+                        {{ result.bottle_condition.Label_Status }}
+                      </span>
+                    </p>
+                    <p class="mb-0">
+                      <strong>Condición general:</strong> 
+                      <span class="badge bg-{{ 'success' if result.bottle_condition.Bottle_Condition == 'Excellent' else 'secondary' }}">
+                        {{ result.bottle_condition.Bottle_Condition }}
+                      </span>
+                    </p>
+                    {% endif %}
+                    <div class="alert alert-secondary mt-3 mb-0">
+                      <small><i class="bi bi-info-circle me-1"></i>Información visual para referencia. La decisión se basa únicamente en el nivel de llenado.</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tracking Info -->
+              {% if result.flight_info and result.flight_info.Flight_Number != 'N/A' %}
+              <div class="col-12">
+                <div class="card bg-dark">
+                  <div class="card-body">
+                    <h5 class="card-title">
+                      <i class="bi bi-tag-fill text-primary me-2"></i>
+                      Información de Seguimiento
+                    </h5>
+                    <p class="mb-0"><strong>Vuelo:</strong> {{ result.flight_info.Flight_Number }}</p>
+                    <small class="text-muted">{{ result.flight_info.Note }}</small>
+                  </div>
+                </div>
+              </div>
+              {% endif %}
+
+              <!-- Policy Info -->
+              <div class="col-12">
+                <div class="card bg-dark border-primary">
+                  <div class="card-body">
+                    <h5 class="card-title">
+                      <i class="bi bi-file-text-fill text-primary me-2"></i>
+                      Política Aplicada
+                    </h5>
+                    <p class="mb-0">{{ result.policy }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reorder Notice -->
+            {% if result.decision.reorder %}
+            <div class="alert alert-warning mt-4">
+              <h5 class="alert-heading">
+                <i class="bi bi-box-seam me-2"></i>Reposición Requerida
+              </h5>
+              <p class="mb-0">{{ result.decision.reorder_reason }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-3 d-md-flex justify-content-md-center mt-4">
+              <a href="{{ url_for('analyze_bottle') }}" class="btn btn-lg btn-primary">
+                <i class="bi bi-camera-fill me-2"></i>
+                Analizar Otra Botella
+              </a>
+              <a href="{{ url_for('index') }}" class="btn btn-lg btn-outline-secondary">
+                <i class="bi bi-house-fill me-2"></i>
+                Volver al Inicio
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+      
+    </div>
+  </div>
+</div>
+{% endblock %}

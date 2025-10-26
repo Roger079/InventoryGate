@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Seleccionar Vuelo</h1>
+    
+    <div class="row">
+        {% for flight in flights %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ flight.id }}</h5>
+                    <p class="card-text">
+                        <strong>Ruta:</strong> {{ flight.route }}<br>
+                        <strong>Hora:</strong> {{ flight.time }}<br>
+                        {% if flight.menu_name %}
+                        <strong>Menú:</strong> {{ flight.menu_name }}<br>
+                        <span class="badge bg-info text-dark">
+                            {{ flight.menu_items_count }} items
+                        </span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">Sin menú asignado</span>
+                        {% endif %}
+                    </p>
+                    
+                    <form method="POST" action="{{ url_for('assign_flight_menu') }}">
+                        <input type="hidden" name="flight_id" value="{{ flight.id }}">
+                        
+                        {% if flight.assigned_menu_id %}
+                        <input type="hidden" name="menu_id" value="{{ flight.assigned_menu_id }}">
+                        <button type="submit" class="btn btn-primary w-100">
+                            Iniciar Recolección
+                        </button>
+                        {% else %}
+                        <select name="menu_id" class="form-select mb-2" required>
+                            <option value="">Seleccionar menú...</option>
+                            {% for menu_id, menu_data in menus.items() %}
+                            <option value="{{ menu_id }}">{{ menu_data.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-success w-100">
+                            Asignar y Comenzar
+                        </button>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

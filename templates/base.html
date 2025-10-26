@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GateInventory{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" 
+        rel="stylesheet" 
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" 
+        crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    /* Ensure main content isn't hidden behind fixed navbar */
+    body {
+      padding-top: 70px;
+    }
+    /* Active link styling */
+    .nav-link.active {
+      font-weight: bold;
+      color: #fff !important;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+{% set current_path = request.path %}
+
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-dark {% if is_home %}bg-transparent position-absolute top-0{% else %}bg-black border-bottom border-secondary{% endif %} w-100 fixed-top">
+  <div class="container-fluid">
+    <!-- Logo/Brand -->
+    <a class="navbar-brand d-flex align-items-center" href="/">
+      <img src="/static/gateGroupLogo.png" 
+           alt="Gate Inventory Logo" 
+           height="40"
+           class="me-2">
+      <span class="d-none d-md-inline">Gate Inventory</span>
+    </a>
+    
+    <!-- Mobile Toggle Button -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <!-- Navigation Links -->
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <!-- Home -->
+        <li class="nav-item">
+          <a class="nav-link {% if current_path == '/' %}active{% endif %}" href="/">
+            <i class="bi bi-house-door"></i> Inicio
+          </a>
+        </li>
+        
+        <!-- Flights -->
+        <li class="nav-item">
+          <a class="nav-link {% if current_path == '/flights' %}active{% endif %}" href="/flights">
+            <i class="bi bi-airplane"></i> Vuelos
+          </a>
+        </li>
+        
+        <!-- Products/Inventory -->
+        <li class="nav-item">
+          <a class="nav-link {% if current_path == '/products' %}active{% endif %}" href="/products">
+            <i class="bi bi-box-seam"></i> Inventario
+          </a>
+        </li>
+        
+        <!-- Unload Flights -->
+        <li class="nav-item">
+          <a class="nav-link {% if current_path == '/unload-flights' %}active{% endif %}" href="/unload-flights">
+            <i class="bi bi-minecart-loaded"></i> Descargas
+          </a>
+        </li>
+        
+        <!-- Analyze Bottle -->
+        <li class="nav-item">
+          <a class="nav-link {% if current_path == '/analyze-bottle' %}active{% endif %}" href="/analyze-bottle">
+            <i class="bi bi-search"></i> Analizar Botella
+          </a>
+        </li>
+        
+        <!-- Admin (only show if you have this route) -->
+        <!-- <li class="nav-item">
+          <a class="nav-link {% if current_path == '/admin' %}active{% endif %}" href="/admin">
+            <i class="bi bi-shield-lock"></i> Admin
+          </a>
+        </li> -->
+      </ul>
+      
+      <!-- Right Side: Checklist Badge -->
+      <div class="d-flex align-items-center gap-2">
+        {% if cart_total_count and cart_total_count > 0 %}
+        <a href="/checklist" class="btn btn-sm btn-outline-light position-relative">
+          <i class="bi bi-cart3"></i> Lista
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+            {{ cart_total_count }}
+            <span class="visually-hidden">artículos en lista</span>
+          </span>
+        </a>
+        {% else %}
+        <a href="/checklist" class="btn btn-sm btn-outline-light">
+          <i class="bi bi-cart3"></i> Lista
+        </a>
+        {% endif %}
+        
+        <!-- Clear List Button (only show if there are items) -->
+        {% if cart_total_count and cart_total_count > 0 %}
+        <a href="/list/clear" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Limpiar toda la lista?');">
+          <i class="bi bi-trash"></i>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content Area -->
+<main class="{% if not is_home %}container-fluid py-4{% endif %}">
+  <!-- Flash Messages (if you want to add them later) -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    
+  {% endwith %}
+  
+  <!-- Page Content -->
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Footer (optional) -->
+<footer class="bg-dark text-light py-3 mt-5">
+  <div class="container text-center">
+    <small>&copy; 2024 Gate Group - Sistema de Inventario</small>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" 
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" 
+        crossorigin="anonymous"></script>
+
+<!-- Custom JS (if needed) -->
+{% block extra_js %}{% endblock %}
+<!-- Floating Chat Bubble -->
+<div id="chat-bubble">💬</div>
+
+<!-- Chat Panel -->
+<div id="chat-container">
+  <div id="chat-header">
+    <span>GateInventory Assistant</span>
+    <button id="close-chat">&times;</button>
+  </div>
+  <div id="chat-messages"></div>
+  <div id="chat-input-container">
+    <input type="text" id="chat-input" placeholder="Escribe un mensaje..." />
+    <button id="send-button">Enviar</button>
+  </div>
+</div>
+
+<style>
+  /* Floating bubble */
+  #chat-bubble {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff7e5f, #feb47b);
+    color: white;
+    font-size: 28px;
+    text-align: center;
+    line-height: 65px;
+    cursor: pointer;
+    z-index: 9999;
+    box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+  }
+
+  #chat-bubble:hover {
+    transform: scale(1.1);
+    box-shadow: 0 12px 20px rgba(0,0,0,0.4);
+  }
+
+  /* Chat container */
+  #chat-container {
+    position: fixed;
+    bottom: 100px;
+    right: 25px;
+    width: 360px;
+    max-height: 500px;
+    background-color: #1f1f1f;
+    border-radius: 15px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 9999;
+    animation: fadeIn 0.3s ease;
+  }
+
+  #chat-header {
+    background: linear-gradient(90deg, #ff7e5f, #feb47b);
+    padding: 12px 15px;
+    font-weight: bold;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 16px;
+  }
+
+  #close-chat {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  #chat-messages {
+    flex-grow: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background-color: #121212;
+  }
+
+  .message {
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: 20px;
+    max-width: 75%;
+    word-wrap: break-word;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    animation: slideUp 0.3s ease;
+  }
+
+  .user {
+    background: #007bff;
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 4px;
+  }
+
+  .assistant {
+    background: #2a2a2a;
+    color: white;
+    margin-right: auto;
+    border-bottom-left-radius: 4px;
+  }
+
+  #chat-input-container {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #333;
+    background-color: #1a1a1a;
+  }
+
+  #chat-input {
+    flex-grow: 1;
+    padding: 10px 15px;
+    border-radius: 20px;
+    border: none;
+    background-color: #2a2a2a;
+    color: white;
+    outline: none;
+    font-size: 14px;
+  }
+
+  #chat-input::placeholder {
+    color: #888;
+  }
+
+  #send-button {
+    margin-left: 10px;
+    padding: 0 18px;
+    border-radius: 20px;
+    border: none;
+    background: linear-gradient(135deg, #ff7e5f, #feb47b);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  #send-button:hover {
+    transform: scale(1.05);
+  }
+
+  @keyframes fadeIn {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+
+  @keyframes slideUp {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+</style>
+
+<script>
+// Variable global para mantener el historial de la conversación
+let chatHistory = []; 
+let isSending = false;
+
+const chatBubble = document.getElementById('chat-bubble');
+const chatContainer = document.getElementById('chat-container');
+const chatMessages = document.getElementById('chat-messages');
+const chatInput = document.getElementById('chat-input');
+const sendButton = document.getElementById('send-button');
+const closeChat = document.getElementById('close-chat');
+
+// --- Comportamiento de la Burbuja ---
+chatBubble.addEventListener('click', () => {
+    const isHidden = chatContainer.style.display === 'none' || chatContainer.style.display === '';
+    chatContainer.style.display = isHidden ? 'flex' : 'none';
+    if (isHidden) {
+        chatInput.focus();
+    }
+});
+
+closeChat.addEventListener('click', () => {
+    chatContainer.style.display = 'none';
+});
+
+
+// --- Funciones de Utilidad ---
+function appendMessage(text, sender) {
+    const msg = document.createElement('div');
+    msg.classList.add('message', sender);
+    msg.textContent = text;
+    chatMessages.appendChild(msg);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function toggleUI(disabled) {
+    sendButton.disabled = disabled;
+    chatInput.disabled = disabled;
+    sendButton.textContent = disabled ? '...' : 'Enviar';
+    isSending = disabled;
+}
+
+// --- Lógica de Envío a Flask/Gemini (REAL) ---
+async function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text || isSending) return;
+
+    // 1. Mostrar mensaje del usuario
+    appendMessage(text, 'user');
+    chatInput.value = '';
+    toggleUI(true);
+
+    try {
+        // 2. Enviar a la ruta Flask la pregunta y el historial actual
+const response = await fetch('/gemini/chat', {
+    method: 'POST',
+    // ESTA LÍNEA ES CRÍTICA:
+    headers: { 'Content-Type': 'application/json' }, 
+    body: JSON.stringify({ 
+        prompt: text, 
+        history: chatHistory 
+    })
+});
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (data.error) {
+            appendMessage(`Error del Asistente: ${data.error}`, 'assistant');
+        } else {
+            // 3. Mostrar respuesta de Gemini
+            appendMessage(data.response, 'assistant');
+            
+            // 4. Actualizar el historial global con la nueva conversación
+            chatHistory = data.new_history;
+        }
+
+    } catch (error) {
+        console.error("Error en la comunicación con el servidor:", error);
+        appendMessage('Lo siento, hubo un error de conexión con la IA.', 'assistant');
+    } finally {
+        toggleUI(false);
+    }
+}
+
+// --- Eventos de Input ---
+sendButton.addEventListener('click', sendMessage);
+chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault(); // Previene la línea nueva en el input
+        sendMessage();
+    }
+});
+
+// Mensaje de bienvenida inicial (se ejecuta al cargar el script)
+appendMessage('Hola! Soy tu asistente de inventario. ¿Cómo puedo ayudarte hoy?', 'assistant');
+
+// Habilitar el botón al cargar
+toggleUI(false);
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+flight_id,route,time,assigned_menu_id
+VIV-1120,Monterrey (MTY) - Cancún (CUN),08:00,MENU-01
+VIV-4301,Guadalajara (GDL) - Tijuana (TIJ),09:30,MENU-02
+AMX-0500,Ciudad de México (MEX) - Nueva York (JFK),10:15,MENU-STD
+AMX101,Ciudad de México (MEX) - Los Angeles (LAX),06:30,MENU-STD
+AMX102,Ciudad de México (MEX) - Cancún (CUN),07:15,MENU-01
+AMX103,Guadalajara (GDL) - Ciudad de México (MEX),08:00,MENU-02
+AMX104,Ciudad de México (MEX) - Miami (MIA),09:45,MENU-STD
+AMX105,Monterrey (MTY) - Ciudad de México (MEX),11:20,MENU-02
+AMX106,Ciudad de México (MEX) - Houston (IAH),12:00,MENU-STD
+AMX107,Tijuana (TIJ) - Ciudad de México (MEX),13:10,MENU-02
+AMX108,Ciudad de México (MEX) - Chicago (ORD),14:30,MENU-STD
+AMX109,Ciudad de México (MEX) - Puerto Vallarta (PVR),15:00,MENU-01
+AMX110,Los Cabos (SJD) - Ciudad de México (MEX),16:45,MENU-01
+AMX111,Ciudad de México (MEX) - Madrid (MAD),17:30,MENU-STD
+AMX112,Mérida (MID) - Ciudad de México (MEX),18:15,MENU-03
+AMX113,Ciudad de México (MEX) - Toronto (YYZ),19:00,MENU-STD
+AMX114,Cancún (CUN) - Monterrey (MTY),20:25,MENU-01
+AMX115,Ciudad de México (MEX) - París (CDG),21:50,MENU-STD
+AMX116,Guadalajara (GDL) - Los Angeles (LAX),22:30,MENU-STD

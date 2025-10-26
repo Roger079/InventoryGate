@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block title %}GateInventory - Sistema de Gestión Aeroportuaria{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-container">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <h1>GateInventory</h1>
+    <p class="lead mt-3 mb-4">
+      Sistema inteligente de gestión de inventario aeroportuario<br>
+      Optimiza, valida y controla con precisión
+    </p>
+    <div class="mt-4">
+      <a href="{{ url_for('flights') }}" class="btn btn-outline-light btn-lg me-2">
+        🚀 Comenzar Ahora
+      </a>
+      <a href="{{ url_for('admin') }}" class="btn btn-outline-light btn-lg">
+        📊 Panel Admin
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Section -->
+<div class="container mt-5 mb-5">
+  <div class="row g-4">
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h2 class="display-4 mb-2">{{ total_products or 11 }}</h2>
+          <p class="text-muted mb-0">Productos Activos</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h2 class="display-4 mb-2">{{ total_flights or 19 }}</h2>
+          <p class="text-muted mb-0">Vuelos Gestionados</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h2 class="display-4 mb-2">{{ total_menus or 4 }}</h2>
+          <p class="text-muted mb-0">Menús Configurados</p>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- Features Section -->
+<div class="container mt-5 mb-5">
+  <h2 class="text-center mb-5">Funcionalidades Principales</h2>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">📦</div>
+          <h4 class="card-title mb-3">Gestión de Inventario</h4>
+          <p class="card-text text-muted">
+            Control en tiempo real de stock, alertas automáticas de productos bajos y ajustes rápidos de cantidades.
+          </p>
+          <a href="{{ url_for('products') }}" class="btn btn-outline-light mt-3">Ver Inventario →</a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">✈️</div>
+          <h4 class="card-title mb-3">Validación de Vuelos</h4>
+          <p class="card-text text-muted">
+            Asigna menús a vuelos, valida inventarios post-operación y detecta automáticamente faltantes y sobrantes.
+          </p>
+          <a href="{{ url_for('flights') }}" class="btn btn-outline-light mt-3">Gestionar Vuelos →</a>
+        </div>
+      </div>
+    </div>
+    
+    
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+          <h4 class="card-title mb-3">Reportes y Analytics</h4>
+          <p class="card-text text-muted">
+            Exporta reportes completos, analiza tendencias y toma decisiones basadas en datos históricos.
+          </p>
+          <a href="{{ url_for('admin') }}" class="btn btn-outline-light mt-3">Ver Reportes →</a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">🎯</div>
+          <h4 class="card-title mb-3">Asistente por Voz</h4>
+          <p class="card-text text-muted">
+            Guía auditiva para recolección de productos, instrucciones paso a paso y confirmación vocal.
+          </p>
+          <a href="{{ url_for('checklist') }}" class="btn btn-outline-light mt-3">Probar Asistente →</a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">⚡</div>
+          <h4 class="card-title mb-3">Panel de Admin</h4>
+          <p class="card-text text-muted">
+            Dashboard completo con métricas en tiempo real, gestión de usuarios y configuración avanzada.
+          </p>
+          <a href="{{ url_for('admin') }}" class="btn btn-outline-light mt-3">Ir al Admin →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Workflow Section -->
+<div class="container mt-5 mb-5">
+  <h2 class="text-center mb-5">¿Cómo Funciona?</h2>
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="bg-light text-dark rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 50px; height: 50px; font-size: 1.5rem; font-weight: 600; flex-shrink: 0;">
+              1
+            </div>
+            <div>
+              <h5 class="mb-2">Selecciona un Vuelo</h5>
+              <p class="text-muted mb-0">Elige el vuelo y se carga automáticamente el menú asignado con todos los productos necesarios.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="bg-light text-dark rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 50px; height: 50px; font-size: 1.5rem; font-weight: 600; flex-shrink: 0;">
+              2
+            </div>
+            <div>
+              <h5 class="mb-2">Recolecta con Asistencia</h5>
+              <p class="text-muted mb-0">El sistema te guía por voz mientras recolectas cada producto del inventario asignado.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="bg-light text-dark rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 50px; height: 50px; font-size: 1.5rem; font-weight: 600; flex-shrink: 0;">
+              3
+            </div>
+            <div>
+              <h5 class="mb-2">Escanea y Valida</h5>
+              <p class="text-muted mb-0">Toma fotos de los productos y la IA valida automáticamente cantidades y detecta errores.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="bg-light text-dark rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 50px; height: 50px; font-size: 1.5rem; font-weight: 600; flex-shrink: 0;">
+              4
+            </div>
+            <div>
+              <h5 class="mb-2">Revisa Resultados</h5>
+              <p class="text-muted mb-0">Obtén un reporte completo con productos correctos, faltantes y sobrantes para cada vuelo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="text-center mt-5">
+    <a href="{{ url_for('flights') }}" class="btn btn-outline-light btn-lg">
+      Comenzar Ahora →
+    </a>
+  </div>
+</div>
+
+<!-- CTA Final -->
+<div class="hero-container" style="height: 50vh; min-height: 300px;">
+  <div class="hero-bg" style="background-image: url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=80');"></div>
+  <div class="hero-content">
+    <h2 class="display-5 mb-4">¿Listo para optimizar tu operación?</h2>
+    <p class="lead mb-4">
+      Únete a las aerolíneas que confían en GateInventory para gestionar su inventario de manera eficiente.
+    </p>
+    <a href="{{ url_for('flights') }}" class="btn btn-outline-light btn-lg">
+      Iniciar Sesión de Trabajo
+    </a>
+  </div>
+</div>
+{% endblock %}

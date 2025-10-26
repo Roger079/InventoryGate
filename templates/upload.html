@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Upload - GateInventory{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 100px;">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      
+      <div class="text-center">
+        <h1 class="display-5">Verificar Inventario</h1>
+        <p class="lead text-secondary">
+          Sube una imagen de tus artículos preparados para escanear.
+        </p>
+      </div>
+      
+      <form action="{{ url_for('verify_upload') }}" 
+            method="POST" 
+            enctype="multipart/form-data" 
+            class="mt-4 p-4 border border-secondary rounded">
+        
+        <div class="mb-3">
+          <label for="imageUpload" class="form-label">Archivo de Imagen (.jpg, .png)</label>
+          
+          <input class="form-control form-control-lg" 
+                 type="file" 
+                 id="imageUpload" 
+                 name="image"
+                 accept="image/png, image/jpeg"
+                 required>
+        </div>
+        
+        <div class="d-grid gap-2 mt-4">
+          <button type="submit" class="btn btn-outline-light btn-lg">
+            Analizar Imagen
+          </button>
+        </div>
+      </form>
+      
+    </div>
+  </div>
+</div>
+{% endblock %}

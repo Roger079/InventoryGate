@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% block title %}Recolectando: {{ item.name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 100px;">
+
+  <div class="mb-4">
+    <p class="text-center text-secondary mb-1">
+      Ítem {{ item_index + 1 }} de {{ total_items }}
+    </p>
+    {% set progress_percent = ((item_index + 1) / total_items) * 100 %}
+    <div class="progress" role="progressbar" style="height: 10px;">
+      <div class="progress-bar bg-success" style="width: {{ progress_percent }}%"></div>
+    </div>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+
+      <h1 class="display-4">Recoger: {{ item.name | capitalize }}</h1>
+      <h2 class="display-5 text-secondary">Cantidad: {{ item.quantity }}</h2>
+      <h3 class="text-info">Pasillo: {{ item.id }}</h3>
+
+      {% if PRODUCTS_DB and item.id in PRODUCTS_DB and PRODUCTS_DB[item.id].get('img_url') %}
+      <div class="my-3">
+        <img src="{{ PRODUCTS_DB[item.id]['img_url'] }}" 
+             alt="{{ item.name }}" 
+             class="img-fluid rounded border border-secondary" 
+             style="max-height: 200px; object-fit: contain;">
+      </div>
+      {% endif %}
+
+      {% if audio_url %}
+      <audio controls autoplay class="mt-3">
+        <source src="{{ audio_url }}" type="audio/mpeg">
+        Tu navegador no soporta el audio.
+      </audio>
+      {% endif %}
+
+      <hr class="my-4">
+
+      {% if message %}
+      <div class="alert alert-warning" role="alert">
+        {{ message }}
+      </div>
+      {% endif %}
+
+      {% if processed_image_url %}
+      <div class="card mt-4 mb-4">
+        <div class="card-header bg-danger text-white">
+          Resultado del Escaneo (No se encontró)
+        </div>
+        <img src="{{ processed_image_url }}" class="card-img-top" alt="Imagen Escaneada" style="max-height: 500px; object-fit: contain;">
+      </div>
+      {% endif %}
+
+      <h4 class="mt-4">Confirmar Recolección</h4>
+      <p class="lead text-secondary">
+        Apunte y presione 'Confirmar' para tomar la foto.
+      </p>
+      
+      <div class="camera-container border rounded p-3 mb-4">
+        <video id="cameraPreview" autoplay playsinline style="width: 100%; border-radius: 10px;"></video>
+        <canvas id="snapshotCanvas" style="display: none;"></canvas>
+      </div>
+
+      <form id="uploadForm" method="POST" enctype="multipart/form-data" class="mt-4">
+        
+        <input type="hidden" name="image" id="capturedImageInput">
+
+        <div class="d-grid gap-2 mt-4">
+          <button type="submit" id="confirmAndSubmitBtn" class="btn btn-success btn-lg">
+            Confirmar y Siguiente Item
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-3">
+        <a href="{{ url_for('pick_item', item_index=item_index + 1) }}" 
+           class="btn btn-sm btn-outline-warning">
+          Omitir este item
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const video = document.getElementById('cameraPreview');
+  const canvas = document.getElementById('snapshotCanvas');
+  const form = document.getElementById('uploadForm');
+  const capturedImageInput = document.getElementById('capturedImageInput');
+  const submitBtn = document.getElementById('confirmAndSubmitBtn');
+  // --- NEW: Error message container ---
+  const cameraErrorContainer = document.createElement('div');
+  cameraErrorContainer.id = 'camera-error-container';
+  cameraErrorContainer.classList.add('alert', 'alert-danger', 'd-none', 'mt-3'); // Hidden by default
+  // --- NEW: Retry button ---
+  const retryBtn = document.createElement('button');
+  retryBtn.id = 'retryCameraBtn';
+  retryBtn.textContent = 'Reintentar Cámara';
+  retryBtn.classList.add('btn', 'btn-warning', 'btn-sm', 'ms-2'); // Small yellow button
+  retryBtn.style.display = 'none'; // Hidden by default
+
+  // Insert the error container before the video element
+  const cameraContainer = document.querySelector('.camera-container'); // Find the container div
+  if (cameraContainer) {
+    cameraContainer.parentNode.insertBefore(cameraErrorContainer, cameraContainer);
+  }
+
+  let stream = null; // To keep track of the camera stream
+
+  // --- 1. Function to Start Camera ---
+  async function startCamera() {
+    // Hide previous errors and retry button
+    cameraErrorContainer.classList.add('d-none');
+    retryBtn.style.display = 'none';
+    submitBtn.disabled = false; // Enable submit button initially
+
+    try {
+      // Release any previous stream
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+
+      // Request the back camera
+      stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { 
+              facingMode: 'environment',
+              // Optional: Add constraints if needed for resolution
+              // width: { ideal: 1280 }, 
+              // height: { ideal: 720 } 
+          }, 
+          audio: false 
+      });
+      
+      video.srcObject = stream;
+      video.onloadedmetadata = () => {
+        video.play();
+        console.log("Cámara iniciada correctamente.");
+      };
+      
+    } catch (err) {
+      console.error('Error al acceder a la cámara:', err);
+      let errorMessage = 'Error: No se pudo acceder a la cámara.';
+      
+      // Provide more specific error messages
+      if (err.name === 'NotAllowedError') {
+        errorMessage = 'Permiso denegado para la cámara. Por favor, revisa la configuración de tu navegador.';
+      } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+        errorMessage = 'No se encontró una cámara trasera disponible.';
+      } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+        errorMessage = 'La cámara ya está en uso por otra aplicación o hubo un error de hardware.';
+      } else if (err.name === 'OverconstrainedError' || err.name === 'ConstraintNotSatisfiedError') {
+        errorMessage = 'La cámara no soporta la configuración solicitada (ej. resolución).';
+      }
+      
+      cameraErrorContainer.innerHTML = errorMessage; // Use innerHTML to allow basic formatting if needed
+      cameraErrorContainer.appendChild(retryBtn); // Add the retry button next to the message
+      cameraErrorContainer.classList.remove('d-none'); // Show the error
+      retryBtn.style.display = 'inline-block'; // Show the retry button
+      submitBtn.disabled = true; // Disable submission if camera failed
+    }
+  }
+
+  // --- 2. Event Listener for Retry Button ---
+  retryBtn.addEventListener('click', () => {
+    console.log("Intentando reiniciar la cámara...");
+    startCamera(); // Try starting the camera again
+  });
+
+  // --- 3. Handle Form Submission ---
+  form.addEventListener('submit', function(event) {
+    event.preventDefault(); 
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Procesando...';
+
+    // Check if video stream is active and dimensions are valid
+    if (!video.srcObject || video.videoWidth === 0 || video.videoHeight === 0) {
+        alert("Error: La vista previa de la cámara no está activa. Intenta reiniciar la cámara.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Confirmar y Siguiente Item';
+        return; // Stop submission
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const context = canvas.getContext('2d');
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9); 
+    capturedImageInput.value = dataUrl;
+
+    form.submit();
+  });
+
+  // --- 4. Initial Camera Start ---
+  startCamera(); 
+</script>
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+menu_id,menu_name,product_id,quantity
+MENU-01,Menú Desayuno Continental,G-02,4
+MENU-01,Menú Desayuno Continental,FV-01,1
+MENU-01,Menú Desayuno Continental,FV-02,1
+MENU-01,Menú Desayuno Continental,B-06,1
+
+MENU-02,Menú Almuerzo Ligero,G-02,2
+MENU-02,Menú Almuerzo Ligero,B-03,1
+MENU-02,Menú Almuerzo Ligero,B-06,1
+MENU-03,Carga Completa Bebidas,B-03,3
+MENU-03,Carga Completa Bebidas,B-04,3
+MENU-03,Carga Completa Bebidas,B-05,2
+MENU-03,Carga Completa Bebidas,B-06,2
+MENU-STD,Menú Estándar Vuelo,G-01,5
+MENU-STD,Menú Estándar Vuelo,G-02,5
+MENU-STD,Menú Estándar Vuelo,B-01,3
+MENU-STD,Menú Estándar Vuelo,B-02,3
+MENU-STD,Menú Estándar Vuelo,B-03,4
+MENU-STD,Menú Estándar Vuelo,B-04,4
+MENU-STD,Menú Estándar Vuelo,FV-01,2
+MENU-STD,Menú Estándar Vuelo,FV-02,2
+MENU-STD,Menú Estándar Vuelo,FV-03,2

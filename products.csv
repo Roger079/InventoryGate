@@ -1,0 +1,28 @@
+product_id,name,img_url
+G-01,canelita,https://http2.mlstatic.com/D_NQ_NP_647910-MLM71171595272_082023-O.webp
+G-02,principe,https://www.azucardulcerias.com/cdn/shop/files/PRINM_2_800x.png?v=1761228948
+B-01,Electrolit Fresa,https://m.media-amazon.com/images/I/71bTucEL8IL.jpg
+B-02,Refresco,https://i5.walmartimages.com.mx/gr/images/product-images/img_large/00750105530034L.jpg
+B-03,CocaLight,https://i5.walmartimages.com.mx/gr/images/product-images/img_large/00750105530353L.jpg
+B-04,CocaReg,https://i5.walmartimages.com.mx/gr/images/product-images/img_large/00750105530034L.jpg
+B-05,ElectrolitRosa,https://i5.walmartimages.com.mx/gr/images/product-images/img_large/00750112514922L.jpg
+B-06,LataCiel,https://resources.coca-colaentuhogar.com/media/catalog/product/c/i/ciel_mineralizada_355ml_1.png
+FV-01,Manzana,https://i5.walmartimages.com.mx/gr/images/product-images/img_large/00003223905814L.jpg
+FV-02,Naranja,https://www.soriana.com/on/demandware.static/-/Sites-soriana-grocery-master-catalog/default/dwf169b800/images/product/7501055359578_A.jpg
+FV-03,Tomate,https://www.soriana.com/on/demandware.static/-/Sites-soriana-grocery-master-catalog/default/dwf169b800/images/product/7501055359578_A.jpg
+A-101,Vino Tinto Reserva,https://example.com/images/vino.jpg
+A-102,Whisky Premium,https://example.com/images/whisky.jpg
+A-103,Champaña Brut,https://example.com/images/champana.jpg
+B-104,Agua Mineral 600ml,https://example.com/images/agua.jpg
+B-105,Refresco Cola 355ml,https://example.com/images/refresco_cola.jpg
+B-106,Café Instantáneo 10g,https://example.com/images/cafe.jpg
+B-107,Té Verde 10g,https://example.com/images/te.jpg
+S-108,Galletas Saladas 50g,https://example.com/images/saladas.jpg
+S-109,Galletas Dulces 45g,https://example.com/images/dulces.jpg
+S-110,Barra de Cereal 35g,https://example.com/images/barra.jpg
+S-111,Chocolatina Individual,https://example.com/images/chocolatina.jpg
+S-112,Maní Salado 40g,https://example.com/images/mani.jpg
+S-113,Panecillo de Mantequilla,https://example.com/images/panecillo.jpg
+H-114,Toallitas Húmedas,https://example.com/images/toallitas.jpg
+U-115,Vasos Desechables,https://example.com/images/vasos.jpg
+U-116,Servilletas de Papel,https://example.com/images/servilletas.jpg

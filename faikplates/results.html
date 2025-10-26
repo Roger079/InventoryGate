@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Results - GateInventory{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 100px;">
+  <h1 class="display-5 mb-4 text-center">Informe de Recolección</h1>
+
+  <div class="row justify-content-center">
+    <div class="col-md-10">
+      {% if results %}
+      <h2 class="h4 mt-5 mb-3">Resumen Final</h2>
+<div class="row">
+        <div class="col-md-6">
+          <div class="card text-bg-success mb-3">
+            <div class="card-header">Items Recogidos Correctamente</div>
+            <ul class="list-group list-group-flush">
+              {% if results.present %}
+                {% for item in results.present %}
+                <li class="list-group-item bg-success text-white">{{ item.name | capitalize }} ({{ item.quantity }})</li>
+                {% endfor %}
+              {% else %}
+                <li class="list-group-item bg-success text-white">Ninguno</li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card text-bg-warning mb-3">
+            <div class="card-header">Resumen de Errores: Items Extra Detectados</div>
+            <ul class="list-group list-group-flush">
+              
+              {% set extra_items_found = namespace(count=0) %}
+              {% for entry in image_history %}
+                {% if entry.status == 'failed' and entry.report %}
+                  
+                  {% if entry.report.over %}
+                    {% for msg in entry.report.over %}
+                      <li class="list-group-item bg-warning text-dark"><strong>SOBRABAN:</strong> {{ msg }}</li>
+                      {% set extra_items_found.count = extra_items_found.count + 1 %}
+                    {% endfor %}
+                  {% endif %}
+                  
+                  {% if entry.report.unexpected %}
+                    {% for msg in entry.report.unexpected %}
+                      <li class="list-group-item bg-warning text-dark"><strong>INESPERADOS:</strong> {{ msg }}</li>
+                      {% set extra_items_found.count = extra_items_found.count + 1 %}
+                    {% endfor %}
+                  {% endif %}
+
+                {% endif %}
+              {% endfor %}
+              
+              {% if extra_items_found.count == 0 %}
+                <li class="list-group-item bg-warning text-dark">¡Perfecto! No se detectaron items extra durante el proceso.</li>
+              {% endif %}
+
+            </ul>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <h2 class="h4 mt-5 mb-3">Detalle de Escaneos por Item</h2>
+      {% if image_history %}
+      <div class="row row-cols-1 row-cols-md-2 g-4">
+        {% for entry in image_history %}
+        <div class="col">
+          <div class="card h-100 {% if entry.status == 'success' %}border-success{% else %}border-warning{% endif %}">
+            <div class="card-header {% if entry.status == 'success' %}bg-success{% else %}bg-warning{% endif %} text-white">
+              {{ entry.item_name | capitalize }} - Verificación: {% if entry.status == 'success' %}Éxito ✅{% else %}Fallo ⚠️{% endif %}
+            </div>
+            {% if entry.image_url %}
+            <img src="{{ entry.image_url }}" class="card-img-top" alt="Escaneo {{ entry.item_name }}" style="max-height: 300px; object-fit: contain;">
+            {% else %}
+            <div class="card-body">
+              <p class="card-text text-muted">No hay imagen de escaneo disponible.</p>
+            </div>
+            {% endif %}
+            <div class="card-footer text-muted">
+              ID: {{ entry.item_id }}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center p-4 border rounded">
+        <p class="lead text-muted">No se realizaron escaneos.</p>
+        <a href="{{ url_for('checklist') }}" class="btn btn-outline-light">Iniciar Recolección</a>
+      </div>
+      {% endif %}
+
+      <div class="text-center mt-5">
+        <!-- Botón para marcar como listo para descarga -->
+        <form method="POST" action="{{ url_for('mark_flight_ready') }}" class="d-inline me-2">
+          <input type="hidden" name="flight_id" value="{{ flight_id }}">
+          <button type="submit" class="btn btn-lg btn-success">Marcar Listo para Descarga</button>
+        </form>
+
+        <a href="{{ url_for('clear_list') }}" class="btn btn-lg btn-outline-danger">Iniciar Nueva Recolección</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
